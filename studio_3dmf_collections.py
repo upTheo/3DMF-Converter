@@ -1,10 +1,10 @@
 bl_info = {
-    "name": "3DMF Converter — FBX collections",
+    "name": "FBX Collections (3DMF Converter)",
     "author": "3DMF Converter",
-    "version": (0, 4, 0),
+    "version": (0, 4, 1),
     "blender": (4, 2, 0),
-    "location": "File > Import > 3DMF Converter FBX (collections)",
-    "description": "Import each FBX into a collection named after the file",
+    "location": "File > Import > FBX Collections",
+    "description": "Import FBX files into collections; does not read 3DMF files",
     "category": "Import-Export",
 }
 
@@ -16,7 +16,7 @@ from bpy_extras.io_utils import ImportHelper
 
 class IMPORT_SCENE_OT_studio_3dmf_fbx(bpy.types.Operator, ImportHelper):
     bl_idname = "import_scene.studio_3dmf_fbx"
-    bl_label = "3DMF Converter FBX (collections)"
+    bl_label = "FBX Collections"
     bl_options = {"REGISTER", "UNDO"}
 
     filename_ext = ".fbx"
@@ -98,7 +98,7 @@ class IMPORT_SCENE_OT_studio_3dmf_fbx(bpy.types.Operator, ImportHelper):
 
 def menu_import(self, context):
     self.layout.operator(IMPORT_SCENE_OT_studio_3dmf_fbx.bl_idname,
-                         text="3DMF Converter FBX (collections)")
+                         text="FBX Collections")
 
 
 def register():
