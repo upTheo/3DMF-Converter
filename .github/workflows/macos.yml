@@ -1,57 +1,35 @@
-name: Build and release macOS app
+name: Build macOS app
 on:
   push:
     branches: [main]
     tags: ['v*']
+  pull_request:
   workflow_dispatch:
 permissions:
-  contents: write
+  contents: read
 jobs:
-  import-source:
-    runs-on: ubuntu-latest
-    outputs:
-      imported: ${{ steps.import.outputs.imported }}
-    steps:
-      - uses: actions/checkout@v4
-      - name: Import initial source archive
-        id: import
-        if: hashFiles('3DMF-Converter-source.zip') != ''
-        run: |
-          mkdir -p "$RUNNER_TEMP/import"
-          unzip -q 3DMF-Converter-source.zip -d "$RUNNER_TEMP/import"
-          rsync -a --exclude '.github' "$RUNNER_TEMP/import/3DMF-Converter/" ./
-          git rm 3DMF-Converter-source.zip
-          git config user.name 'github-actions[bot]'
-          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add -A
-          git commit -m 'Import converter source tree'
-          git push origin HEAD:main
-          echo 'imported=true' >> "$GITHUB_OUTPUT"
   build:
-    needs: import-source
     runs-on: macos-latest
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v4
-        with:
-          ref: ${{ github.ref_type == 'tag' && github.ref || 'main' }}
-      - name: Build native app
+      - name: Build
+        run: ./scripts/build-macos.sh
+      - name: Smoke test
         run: |
-          xcodebuild -project 3DMFConverter.xcodeproj -scheme 3DMFConverter -configuration Release -derivedDataPath "$RUNNER_TEMP/3dmf-build" -destination 'platform=macOS' CODE_SIGNING_ALLOWED=NO build
-          app="$RUNNER_TEMP/3dmf-build/Build/Products/Release/3DMF Converter.app"
-          codesign --force --sign - "$app"
-          codesign --verify --deep --strict "$app"
-          "$app/Contents/MacOS/3DMF Converter" --convert tests/triangle.3dmf "$RUNNER_TEMP/test-output" PNG,PDF,FBX,GLB,OBJ,STL
-          test -s "$RUNNER_TEMP/test-output/triangle/triangle.pdf"
-          ditto -c -k --sequesterRsrc --keepParent "$app" "3DMF-Converter-$(uname -m).zip"
+          "build/3DMF Converter.app/Contents/MacOS/3DMFConverter" --convert tests/triangle.3dmf build/test-output PNG,PDF,FBX,GLB,OBJ,STL
+          test -s build/test-output/triangle/triangle.pdf
+          test -s build/test-output/triangle/triangle.fbx
+      - name: Package
+        run: |
+          /usr/bin/ditto -c -k --sequesterRsrc --keepParent "build/3DMF Converter.app" "3DMF-Converter-$(uname -m).zip"
       - uses: actions/upload-artifact@v4
         with:
           name: macOS-app
           path: 3DMF-Converter-*.zip
-      - name: Publish release
-        if: needs.import-source.outputs.imported == 'true' || startsWith(github.ref, 'refs/tags/v')
+      - name: Publish tagged release
+        if: startsWith(github.ref, 'refs/tags/v')
         env:
           GH_TOKEN: ${{ github.token }}
-        run: |
-          tag="$GITHUB_REF_NAME"
-          if [ "$GITHUB_REF_TYPE" != tag ]; then tag=v0.11; fi
-          gh release create "$tag" 3DMF-Converter-*.zip --target "$(git rev-parse HEAD)" --title "3DMF Converter $tag" --notes 'Experimental macOS release. See README for supported formats and limitations.'
+        run: gh release create "$GITHUB_REF_NAME" 3DMF-Converter-*.zip --generate-notes
