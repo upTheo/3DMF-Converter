@@ -9,9 +9,7 @@ in batches. The HTML gallery works offline.
 - Import supported binary big-endian and text 3DMF TriMesh geometry.
 - Export FBX, GLB, OBJ and STL, or render PNG and single-page PDF previews.
 - Create a searchable, self-contained HTML gallery with clickable previews.
-- Import exported FBX files into separate Blender collections using the included
-  `studio_3dmf_collections.py` add-on. Binary group nesting is represented by
-  numbered FBX parents and can be organized into nested collections.
+- Import supported 3DMF files directly into Blender using the included `io_3dmf_converter.py` add-on.
 
 ## Download and run
 
@@ -45,14 +43,9 @@ To run a quick conversion test after building
 
 ## Blender
 
-This add-on imports **FBX files only**. Convert your 3DMF files to FBX with
-the standalone app first. The Blender file browser will show only FBX files.
+Install `io_3dmf_converter.py` from **Preferences > Add-ons > Install from Disk…**, then enable **3DMF Importer**. Use **File > Import > QuickDraw 3D (.3dmf)**. Select one or more 3DMF files. No external app or intermediate FBX is required.
 
-In Blender, open **Preferences > Add-ons**, choose **Install from Disk…**
-from the menu, select `studio_3dmf_collections.py`, and enable **FBX Collections
-(3DMF Converter)**. Then use **File > Import > FBX Collections**. Reconvert the source
-with this version before importing if you need group nesting. The add-on
-creates collections for numbered groups by default.
+Import options include scale, source up axis, binary group collections, diffuse materials, UVs, and flat, smooth or angle-based shading. Shading calculates normals in Blender. Original custom normals and texture images are not yet imported. Text files are imported without group nesting. Unsupported meshes may be skipped. Check warnings and compare with the source.
 
 ## Limitations
 
@@ -79,7 +72,7 @@ The small triangle fixture was created for testing.
 - `3DMFConverter.xcodeproj` — native Xcode project
 - `Convert3dmf_app-v3.icon` — layered Icon Composer source
 - `Resources/` — static icon for the command-line build
-- `studio_3dmf_collections.py` — Blender import add-on
+- `io_3dmf_converter.py` — direct 3DMF Blender importer
 - `tests/` — synthetic test fixture
 
 ## Releases and support
