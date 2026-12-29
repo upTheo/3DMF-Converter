@@ -7,8 +7,10 @@ on:
 permissions:
   contents: write
 jobs:
-  build:
-    runs-on: macos-latest
+  import-source:
+    runs-on: ubuntu-latest
+    outputs:
+      imported: ${{ steps.import.outputs.imported }}
     steps:
       - uses: actions/checkout@v4
       - name: Import initial source archive
@@ -25,6 +27,13 @@ jobs:
           git commit -m 'Import converter source tree'
           git push origin HEAD:main
           echo 'imported=true' >> "$GITHUB_OUTPUT"
+  build:
+    needs: import-source
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_type == 'tag' && github.ref || 'main' }}
       - name: Build native app
         run: |
           xcodebuild -project 3DMFConverter.xcodeproj -scheme 3DMFConverter -configuration Release -derivedDataPath "$RUNNER_TEMP/3dmf-build" -destination 'platform=macOS' CODE_SIGNING_ALLOWED=NO build
@@ -39,7 +48,7 @@ jobs:
           name: macOS-app
           path: 3DMF-Converter-*.zip
       - name: Publish release
-        if: steps.import.outputs.imported == 'true' || startsWith(github.ref, 'refs/tags/v')
+        if: needs.import-source.outputs.imported == 'true' || startsWith(github.ref, 'refs/tags/v')
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
