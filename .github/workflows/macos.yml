@@ -1,0 +1,48 @@
+name: Build and release macOS app
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Import initial source archive
+        id: import
+        if: hashFiles('3DMF-Converter-source.zip') != ''
+        run: |
+          mkdir -p "$RUNNER_TEMP/import"
+          unzip -q 3DMF-Converter-source.zip -d "$RUNNER_TEMP/import"
+          rsync -a --exclude '.github' "$RUNNER_TEMP/import/3DMF-Converter/" ./
+          git rm 3DMF-Converter-source.zip
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A
+          git commit -m 'Import converter source tree'
+          git push origin HEAD:main
+          echo 'imported=true' >> "$GITHUB_OUTPUT"
+      - name: Build native app
+        run: |
+          xcodebuild -project 3DMFConverter.xcodeproj -scheme 3DMFConverter -configuration Release -derivedDataPath "$RUNNER_TEMP/3dmf-build" -destination 'platform=macOS' CODE_SIGNING_ALLOWED=NO build
+          app="$RUNNER_TEMP/3dmf-build/Build/Products/Release/3DMF Converter.app"
+          codesign --force --sign - "$app"
+          codesign --verify --deep --strict "$app"
+          "$app/Contents/MacOS/3DMF Converter" --convert tests/triangle.3dmf "$RUNNER_TEMP/test-output" PNG,PDF,FBX,GLB,OBJ,STL
+          test -s "$RUNNER_TEMP/test-output/triangle/triangle.pdf"
+          ditto -c -k --sequesterRsrc --keepParent "$app" "3DMF-Converter-$(uname -m).zip"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: macOS-app
+          path: 3DMF-Converter-*.zip
+      - name: Publish release
+        if: steps.import.outputs.imported == 'true' || startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="$GITHUB_REF_NAME"
+          if [ "$GITHUB_REF_TYPE" != tag ]; then tag=v0.11; fi
+          gh release create "$tag" 3DMF-Converter-*.zip --target "$(git rev-parse HEAD)" --title "3DMF Converter $tag" --notes 'Experimental macOS release. See README for supported formats and limitations.'
