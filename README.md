@@ -9,7 +9,8 @@ in batches. The HTML gallery works offline.
 - Import supported binary big-endian and text 3DMF TriMesh geometry.
 - Export FBX, GLB, OBJ and STL, or render PNG and single-page PDF previews.
 - Create a searchable, self-contained HTML gallery with clickable previews.
-- Import supported 3DMF files directly into Blender using the included `io_3dmf_converter.py` add-on.
+- Import supported 3DMF files directly into Blender using the included
+  `io_3dmf_converter.py` add-on.
 
 ## Download and run
 
@@ -43,9 +44,30 @@ To run a quick conversion test after building
 
 ## Blender
 
-Install `io_3dmf_converter.py` from **Preferences > Add-ons > Install from Disk…**, then enable **3DMF Importer**. Use **File > Import > QuickDraw 3D (.3dmf)**. Select one or more 3DMF files. No external app or intermediate FBX is required.
+Install `io_3dmf_converter.py` from **Preferences > Add-ons > Install from
+Disk…**, then enable **3DMF Importer**. Use **File > Import > QuickDraw 3D
+(.3dmf)**. Select one or more 3DMF files. No external app or intermediate
+FBX is required.
 
-Import options include scale, source up axis, binary group collections, diffuse materials, UVs, and flat, smooth or angle-based shading. Shading calculates normals in Blender. Original custom normals and texture images are not yet imported. Text files are imported without group nesting. Unsupported meshes may be skipped. Check warnings and compare with the source.
+The importer opens an options dialog after file selection. **Unit Conversion**
+sets the length represented by one source unit. The default, **1 Blender Units
+(Scene)**, keeps the source coordinates unchanged. For example, select
+**0.5 Meters** if one source unit represents half a meter. Set **Source Up Axis**
+and **Source Forward Axis** to match the source.
+
+**Create Root Empty** adds a selectable parent for moving, rotating and scaling
+the model. **Mesh Organization** lets you keep meshes separate, join within
+each group, or join all meshes per file. Joining per file flattens group
+collections. Joining does not weld vertices.
+
+**Keep Groups** preserves binary group collections when applicable. **Keep
+Materials** imports supported diffuse colors, **Keep UVs** imports supported
+vertex UVs, and **Keep Normals** uses source vertex normals when available.
+Fallback shading applies when source normals are absent.
+
+Text files are currently imported without group nesting. Texture images and
+all material properties are not imported. Unsupported meshes may be skipped.
+Check warnings and compare with the source.
 
 ## Limitations
 
