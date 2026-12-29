@@ -16,9 +16,24 @@ in batches. The HTML gallery works offline.
 
 Download the macOS ZIP from the repository's **Releases** page when a release is
 available. Unzip and move **3DMF Converter.app** to Applications or run it from
-the extracted folder. Local builds are ad-hoc signed. If macOS blocks an
-unnotarized download, use the normal Finder Open or Privacy & Security flow
-if you trust the source.
+the extracted folder.
+
+### First launch on macOS
+
+The GitHub build is signed ad hoc and is not notarized by Apple. macOS may
+therefore block the first launch. If you trust the download:
+
+1. Try opening the app once.
+2. Open **System Settings > Privacy & Security** and find the message about
+   3DMF Converter near the bottom.
+3. Click **Open Anyway**, authenticate if prompted, and confirm **Open**.
+
+macOS remembers the exception for that app. A newly downloaded build may
+require approval again. See [Apple's guidance](https://support.apple.com/en-us/102445)
+for details. There is no need to disable Gatekeeper.
+
+The default output folder is `Documents/3DMF Conversions` inside the current
+user's home folder. Use **Change…** to choose another destination.
 
 ## Build from source
 
