@@ -45,8 +45,12 @@ To run a quick conversion test after building
 
 ## Blender
 
-Install `studio_3dmf_collections.py` as a Blender add-on, enable it, and use
-**File > Import > 3DMF Converter FBX (collections)**. Reconvert the source
+This add-on imports **FBX files only**. Convert your 3DMF files to FBX with
+the standalone app first. The Blender file browser will show only FBX files.
+
+In Blender, open **Preferences > Add-ons**, choose **Install from Disk…**
+from the menu, select `studio_3dmf_collections.py`, and enable **FBX Collections
+(3DMF Converter)**. Then use **File > Import > FBX Collections**. Reconvert the source
 with this version before importing if you need group nesting. The add-on
 creates collections for numbered groups by default.
 
